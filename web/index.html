@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MEAL SHARE - Save and Serve | Food Waste Management System</title>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS for Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+
+  <!-- ==================== 1. SPLASH TRANSITION ==================== -->
+  <div id="splash-screen" class="splash-container">
+    <div class="splash-content">
+      <div class="logo-wrapper">
+        <div class="logo-icon-pulse-dramatic">
+          <i class="fa-solid fa-hand-holding-heart"></i>
+        </div>
+      </div>
+      <h1 class="brand-title-dramatic">MEAL SHARE</h1>
+      <p class="brand-caption-dramatic" data-key="tagline">Save and Serve</p>
+      
+      <div class="welcome-badge-dramatic">
+        <span data-key="welcome">WELCOME</span>
+      </div>
+
+      <button id="btn-enter-app" class="btn-splash-enter-dramatic">
+        <span data-key="getStarted">Get Started</span> <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN APP WRAPPER -->
+  <div id="app-wrapper" class="app-hidden">
+
+    <!-- NAVIGATION BAR WITH DEVICE VIEW TOGGLE -->
+    <header class="app-navbar">
+      <div class="navbar-brand">
+        <!-- GLOBAL BACK BUTTON -->
+        <button id="btn-global-back" class="btn-back-nav hidden" title="Go Back">
+          <i class="fa-solid fa-arrow-left"></i> <span data-key="backBtn">Back</span>
+        </button>
+
+        <div class="brand-logo-small">
+          <i class="fa-solid fa-hand-holding-heart"></i>
+        </div>
+        <div class="brand-title-box">
+          <span class="brand-name">MEAL SHARE</span>
+          <span class="brand-tag" data-key="tagline">Save and Serve</span>
+        </div>
+      </div>
+
+      <div class="navbar-actions">
+        <!-- MOBILE / DESKTOP VIEW SWITCHER -->
+        <div class="view-mode-switcher">
+          <button id="btn-view-desktop" class="view-switch-btn active" title="Desktop View">
+            <i class="fa-solid fa-desktop"></i> <span>Desktop</span>
+          </button>
+          <button id="btn-view-mobile" class="view-switch-btn" title="Mobile Simulator View">
+            <i class="fa-solid fa-mobile-screen-button"></i> <span>Mobile View</span>
+          </button>
+        </div>
+
+        <!-- LANGUAGE SELECTOR -->
+        <div class="lang-selector-prominent">
+          <i class="fa-solid fa-globe lang-icon-globe"></i>
+          <select id="lang-switch" class="lang-dropdown">
+            <option value="en">🌐 English</option>
+            <option value="ta">🌐 தமிழ் (Tamil)</option>
+            <option value="hi">🌐 हिंदी (Hindi)</option>
+            <option value="te">🌐 తెలుగు (Telugu)</option>
+          </select>
+        </div>
+
+        <!-- Role Badge -->
+        <div id="current-user-badge" class="user-badge hidden">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="badge-role-text">Donor Portal</span>
+        </div>
+
+        <button id="btn-switch-role-nav" class="btn-nav-outline hidden">
+          <i class="fa-solid fa-arrows-rotate"></i> <span data-key="switchPortal">Switch Portal</span>
+        </button>
+
+        <button id="btn-logout" class="btn-nav-danger hidden">
+          <i class="fa-solid fa-right-from-bracket"></i> <span data-key="logout">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT VIEWPORT FRAME -->
+    <div id="view-viewport-frame" class="desktop-mode">
+      <main class="main-content-container">
+
+        <!-- ==================== 2. PORTAL SELECTOR ==================== -->
+        <section id="auth-section" class="screen-view active">
+          <div class="role-selection-container">
+            <div class="role-selection-header">
+              <span class="step-tagline" data-key="welcomeHeader">WELCOME TO MEAL SHARE</span>
+              <h2 data-key="selectPortalTitle">Select Portal to Login or Register</h2>
+              <p data-key="selectPortalSub">Choose whether you are donating food or collecting food for an organization.</p>
+            </div>
+
+            <div class="role-cards-grid">
+              <!-- Donor Login Card -->
+              <div class="role-card animated-portal-card" id="card-role-donor">
+                <div class="role-icon">
+                  <i class="fa-solid fa-utensils"></i>
+                </div>
+                <h3 data-key="donorTitle">Food Donor Login</h3>
+                <p data-key="donorDesc">For Restaurants, Hotels, Bakeries, Caterers & Households providing surplus food.</p>
+                
+                <button class="btn-role-select btn-donor-theme" id="btn-open-donor-login">
+                  <span data-key="enterDonor">Enter Donor Portal</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+
+              <!-- Charity Login Card -->
+              <div class="role-card animated-portal-card" id="card-role-charity">
+                <div class="role-icon">
+                  <i class="fa-solid fa-building-ngo"></i>
+                </div>
+                <h3 data-key="charityTitle">Charity / NGO / Orphanage Login</h3>
+                <p data-key="charityDesc">For Verified Non-Profits, Orphanages & Shelters claiming food with security OTP verification.</p>
+                
+                <button class="btn-role-select btn-charity-theme" id="btn-open-charity-login">
+                  <span data-key="enterCharity">Enter Charity Portal</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== AUTHENTICATION MODAL ==================== -->
+        <section id="login-modal-section" class="screen-view">
+          <div class="auth-card-container">
+            <button id="btn-back-role-select" class="btn-nav-outline" style="margin-bottom:16px;">
+              <i class="fa-solid fa-arrow-left"></i> <span data-key="backBtn">Back to Selection</span>
+            </button>
+
+            <div class="auth-header">
+              <h2 id="auth-title">Donor Sign In</h2>
+              <p id="auth-subtitle">Access your food donor workspace.</p>
+            </div>
+
+            <!-- Auth Mode Toggle -->
+            <div class="auth-tabs">
+              <button id="tab-login" class="auth-tab active" data-key="signIn">Sign In</button>
+              <button id="tab-signup" class="auth-tab" data-key="createAccount">Create Account</button>
+            </div>
+
+            <!-- Auth Form -->
+            <form id="auth-form" onsubmit="return false;">
+              <div id="group-fullname" class="form-group hidden">
+                <label><i class="fa-solid fa-building"></i> <span data-key="lblOrgName">Organization Name</span></label>
+                <input type="text" id="input-fullname" placeholder="e.g. Grand Plaza Hotel / Hope Children's Orphanage">
+              </div>
+
+              <div class="form-group">
+                <label><i class="fa-solid fa-envelope"></i> <span data-key="lblEmail">Email Address</span></label>
+                <input type="email" id="input-email" required placeholder="name@example.com" value="donor@mealshare.org">
+              </div>
+
+              <div class="form-group">
+                <label><i class="fa-solid fa-lock"></i> <span data-key="lblPassword">Password</span></label>
+                <div class="password-input-wrapper">
+                  <input type="password" id="input-password" required placeholder="••••••••" value="password123">
+                  <button type="button" class="btn-toggle-pwd" id="btn-toggle-pwd" title="Show/Hide Password">
+                    <i class="fa-solid fa-eye" id="eye-icon"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div id="group-ngo-reg" class="form-group hidden">
+                <label><i class="fa-solid fa-id-card"></i> <span data-key="lblNgoReg">NGO / Charity Registration No.</span></label>
+                <input type="text" id="input-ngo-reg" placeholder="e.g. NGO-REG-2026-9948">
+              </div>
+
+              <div id="group-phone" class="form-group hidden">
+                <label><i class="fa-solid fa-phone"></i> <span data-key="lblPhone">Contact Phone Number</span></label>
+                <input type="tel" id="input-phone" placeholder="+91 98765 43210">
+              </div>
+
+              <div id="group-forgot-pwd" class="form-footer-link">
+                <a href="#" id="link-forgot-pwd"><i class="fa-solid fa-key"></i> <span data-key="forgotPwd">Forgot password?</span></a>
+              </div>
+
+              <button type="submit" id="btn-auth-submit" class="btn-primary btn-block">
+                <span id="btn-auth-text" data-key="signInBtn">Sign In to Portal</span> <i class="fa-solid fa-right-to-bracket"></i>
+              </button>
+            </form>
+
+            <div class="auth-footer-prompt">
+              <span id="auth-toggle-msg" data-key="noAccount">Don't have an account?</span>
+              <a href="#" id="link-auth-toggle" data-key="signUpNow">Sign up now</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. DONOR PORTAL ==================== -->
+        <section id="donor-portal-section" class="screen-view">
+          <div class="portal-layout-sidebar">
+            
+            <aside class="left-portal-sidebar">
+              <div class="sidebar-user-info">
+                <div class="avatar-circle"><i class="fa-solid fa-store"></i></div>
+                <h3 id="donor-name-display">Grand Plaza Hotel</h3>
+                <span class="badge-tag" data-key="verifiedDonor">Verified Food Donor</span>
+              </div>
+
+              <div class="sidebar-nav-menu">
+                <button class="sidebar-nav-item active" id="donor-nav-upload">
+                  <i class="fa-solid fa-plus-circle"></i> <span>Post Surplus Food</span>
+                </button>
+                <button class="sidebar-nav-item" id="donor-nav-posted">
+                  <i class="fa-solid fa-list-check"></i> <span>My Posted Items</span>
+                </button>
+                <button class="sidebar-nav-item" id="donor-nav-booked">
+                  <i class="fa-solid fa-hand-holding-heart"></i> <span>Booked Requests & OTP</span>
+                </button>
+              </div>
+            </aside>
+
+            <div class="right-portal-content">
+              
+              <!-- POST SURPLUS FOOD SUBVIEW -->
+              <div id="donor-subview-post" class="subview-tab active">
+                <div class="form-container-card">
+                  <div class="view-header">
+                    <h2><i class="fa-solid fa-plus-circle"></i> <span data-key="uploadHeader">Post Surplus Food</span></h2>
+                    <p data-key="uploadSub">Enter food details below. Our AI auto-selects an accurate photo matching your exact food title.</p>
+                  </div>
+
+                  <form id="form-upload-food">
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label><i class="fa-solid fa-bowl-food"></i> <span data-key="lblFoodTitle">Food Title / Description *</span></label>
+                        <input type="text" id="food-title" required placeholder="e.g. Biryani, Meals, Bakery Pastries, Fruits, Pizza, Salad">
+                      </div>
+
+                      <div class="form-group">
+                        <label><i class="fa-solid fa-layer-group"></i> <span data-key="lblCategory">Food Category *</span></label>
+                        <select id="food-category" required>
+                          <option value="Biryani / Rice Meals">Biryani / Rice Meals</option>
+                          <option value="South Indian Meals & Curry">South Indian Meals & Curry</option>
+                          <option value="Bakery & Bread / Cakes">Bakery & Bread / Cakes</option>
+                          <option value="Pizza / Fast Food">Pizza / Fast Food</option>
+                          <option value="Fruits & Fresh Vegetables">Fruits & Fresh Vegetables</option>
+                          <option value="Salad & Healthy Bowls">Salad & Healthy Bowls</option>
+                          <option value="Dairy / Milk Products">Dairy / Milk Products</option>
+                        </select>
+                      </div>
+
+                      <div class="form-group">
+                        <label><i class="fa-solid fa-users"></i> Quantity (Number of Persons) *</label>
+                        <input type="number" id="food-quantity-persons" required min="1" max="500" value="15" placeholder="e.g. 15 Persons">
+                      </div>
+
+                      <div class="form-group">
+                        <label><i class="fa-solid fa-hourglass-half"></i> <span data-key="lblSafeHours">Estimated Safe Window (Hours) *</span></label>
+                        <input type="number" id="food-safe-hours" required min="1" max="48" value="5">
+                      </div>
+
+                      <div class="form-group">
+                        <label><i class="fa-solid fa-phone"></i> <span data-key="lblContactPhone">Contact Phone Number for Pickup *</span></label>
+                        <input type="tel" id="food-contact-phone" required placeholder="+91 98765 01234" value="+91 98765 12345">
+                      </div>
+
+                      <div class="form-group">
+                        <label><i class="fa-solid fa-location-dot"></i> <span data-key="lblPickupAddress">Pickup Address *</span></label>
+                        <div class="location-input-group">
+                          <input type="text" id="food-address" required placeholder="Full street address..." value="72, MG Road, Central District">
+                          <button type="button" id="btn-detect-gps" class="btn-gps-active" title="Detect Current GPS Location">
+                            <i class="fa-solid fa-crosshairs"></i> GPS
+                          </button>
+                        </div>
+                        <span id="gps-status-msg" class="gps-msg-tag">Click GPS to auto-detect live location</span>
+                      </div>
+                    </div>
+
+                    <!-- AI ACCURATE PHOTO MATCH NOTICE -->
+                    <div class="ai-matched-img-notice">
+                      <i class="fa-solid fa-robot"></i> <span>MEAL SHARE AI will select an accurate, HD photo matching your exact food item (Biryani, Curry, Bakery, Fruits, etc.).</span>
+                    </div>
+
+                    <div class="form-actions" style="margin-top:20px;">
+                      <button type="submit" id="btn-publish-listing" class="btn-primary btn-lg">
+                        <i class="fa-solid fa-paper-plane"></i> <span data-key="publishBtn">Post Food Item</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <!-- MY POSTED ITEMS SUBVIEW -->
+              <div id="donor-subview-items" class="subview-tab">
+                <div class="view-header">
+                  <h2><i class="fa-solid fa-list-check"></i> <span>My Posted Food Items</span></h2>
+                  <p>View all food items you have published for nearby charities.</p>
+                </div>
+                <div id="donor-posted-container" class="listings-cards-grid">
+                  <!-- Dynamic cards -->
+                </div>
+              </div>
+
+              <!-- BOOKED REQUESTS & OTP SUBVIEW -->
+              <div id="donor-subview-booked" class="subview-tab">
+                <div class="view-header">
+                  <h2><i class="fa-solid fa-hand-holding-heart"></i> <span>Booked Requests & Handover Verification</span></h2>
+                  <p>Accept booking requests and enter the 6-digit Receiver OTP upon pickup.</p>
+                </div>
+                <div id="donor-booked-container" class="listings-cards-grid">
+                  <!-- Dynamic cards -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. CHARITIES PORTAL ==================== -->
+        <section id="charity-portal-section" class="screen-view">
+          <div class="portal-layout-sidebar">
+            
+            <aside class="left-portal-sidebar">
+              <div class="sidebar-user-info charity-theme-side">
+                <div class="avatar-circle charity-avatar"><i class="fa-solid fa-building-ngo"></i></div>
+                <h3 id="charity-name-display">Hope Children's Orphanage</h3>
+                <span class="badge-tag charity-tag" data-key="verifiedReceiver">Verified Receiver</span>
+              </div>
+
+              <div class="sidebar-nav-menu">
+                <button class="sidebar-nav-item active" id="charity-nav-all">
+                  <i class="fa-solid fa-utensils"></i> <span data-key="allFood">All Nearby Food (15 km)</span>
+                </button>
+                <button class="sidebar-nav-item" id="charity-nav-booked">
+                  <i class="fa-solid fa-bookmark"></i> <span data-key="myBookedItems">My Reserved / Booked Food</span>
+                </button>
+              </div>
+
+              <div class="radius-badge-tag" style="margin-top:20px;">
+                <i class="fa-solid fa-location-crosshairs"></i> Range: <strong>15 km Nearby</strong>
+              </div>
+            </aside>
+
+            <!-- CHARITY WORKSPACE -->
+            <div class="right-portal-content">
+              <div class="charity-header-banner">
+                <div>
+                  <h2 id="charity-section-title" data-key="availableFoodTitle">Nearby Food Postings (15 km Radius)</h2>
+                  <p data-key="availableFoodSub">Browse food listings below. You can specify exact number of persons needed when reserving.</p>
+                </div>
+              </div>
+
+              <!-- FOOD ITEMS GRID -->
+              <div class="charity-grid-section">
+                <div id="charity-listings-cards" class="listings-cards-grid">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+
+              <!-- MAP PLACED DIRECTLY UNDERNEATH -->
+              <div class="charity-map-section" style="margin-top:35px;">
+                <div class="map-section-header">
+                  <h3><i class="fa-solid fa-map-location-dot"></i> <span>Nearby Food Locations Map (15 km Range)</span></h3>
+                  <p>Explore donor locations pinned on the interactive map.</p>
+                </div>
+
+                <div id="charity-map-container" class="map-view-wrapper">
+                  <div id="leaflet-map" class="leaflet-map-element"></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- FOOD DETAIL & PARTIAL QUANTITY RESERVATION MODAL -->
+  <div id="modal-food-detail" class="modal-overlay hidden">
+    <div class="modal-card">
+      <button class="modal-close" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+
+      <div class="modal-header-img">
+        <img id="modal-img" src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80" alt="Food Image">
+        <span id="modal-status-badge" class="modal-status-badge">AVAILABLE</span>
+      </div>
+
+      <div class="modal-content">
+        <h3 id="modal-title">Fresh Meals</h3>
+        <p class="modal-category" id="modal-category">Cooked Meals</p>
+
+        <div class="modal-info-grid">
+          <div class="info-cell">
+            <i class="fa-solid fa-users"></i>
+            <div>
+              <span>Available Quantity</span>
+              <strong id="modal-quantity">15 Persons</strong>
+            </div>
+          </div>
+          <div class="info-cell">
+            <i class="fa-solid fa-clock"></i>
+            <div>
+              <span data-key="lblSafeHours">Safe Window</span>
+              <strong id="modal-expiry">5 Hours</strong>
+            </div>
+          </div>
+          <div class="info-cell">
+            <i class="fa-solid fa-store"></i>
+            <div>
+              <span data-key="lblDonorName">Donor Name</span>
+              <strong id="modal-donor">Grand Plaza Hotel</strong>
+            </div>
+          </div>
+          <div class="info-cell">
+            <i class="fa-solid fa-circle-check"></i>
+            <div>
+              <span data-key="status">Status</span>
+              <strong id="modal-status-text">AVAILABLE</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="donor-contact-card">
+          <h4><i class="fa-solid fa-location-dot"></i> <span data-key="lblDonorLocation">Donor Pickup Location & Contact</span></h4>
+          <p id="modal-address"><i class="fa-solid fa-map-pin"></i> 72 MG Road, Central District</p>
+          
+          <div class="contact-highlight-box">
+            <i class="fa-solid fa-phone"></i>
+            <div>
+              <span data-key="lblDonorPhone">Donor Contact Phone</span>
+              <h4 id="modal-phone">+91 98765 12345</h4>
+            </div>
+            <a href="#" id="modal-call-btn" class="btn-call-donor"><i class="fa-solid fa-phone-flip"></i> <span data-key="callDonor">Call Donor</span></a>
+          </div>
+        </div>
+
+        <!-- PARTIAL QUANTITY SELECTION INPUT BOX -->
+        <div id="modal-reserve-persons-group" class="reserve-persons-input-card hidden">
+          <label><i class="fa-solid fa-user-plus"></i> <strong>Mention Number of Persons Needed *</strong></label>
+          <div class="persons-counter-wrapper">
+            <input type="number" id="input-needed-persons" min="1" max="100" value="10">
+            <span class="persons-max-lbl">/ <span id="lbl-max-available">15</span> Persons Available</span>
+          </div>
+        </div>
+
+        <div class="modal-actions" id="modal-action-box">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS TICK MARK TRANSITION OVERLAY -->
+  <div id="modal-success-tick" class="modal-overlay hidden">
+    <div class="tick-success-card">
+      <div class="checkmark-circle">
+        <div class="checkmark draw"></div>
+      </div>
+      <h2 id="tick-success-title">Success!</h2>
+      <p id="tick-success-msg">Operation completed successfully.</p>
+      <button id="btn-close-tick" class="btn-primary" style="margin-top:20px; padding:12px 30px; font-weight:800;">
+        <i class="fa-solid fa-circle-check"></i> Done
+      </button>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD MODAL -->
+  <div id="modal-forgot-pwd" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width:420px; padding:30px;">
+      <button class="modal-close" id="btn-close-pwd-modal"><i class="fa-solid fa-xmark"></i></button>
+      <h3 style="margin-bottom:10px;"><i class="fa-solid fa-key"></i> Reset Password</h3>
+      <p style="font-size:0.85rem; color:#94a3b8; margin-bottom:16px;">Enter your registered email address to receive password reset instructions.</p>
+      
+      <form id="form-reset-pwd" onsubmit="return false;">
+        <div class="form-group">
+          <label>Registered Email</label>
+          <input type="email" id="reset-email-input" required placeholder="name@example.com">
+        </div>
+        <button type="submit" class="btn-primary btn-block">Send Reset Link</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
